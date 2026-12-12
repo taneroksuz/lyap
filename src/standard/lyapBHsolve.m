@@ -21,16 +21,13 @@ i=1;
 while i<=n
     l = min(n,i+k-1);
     for j=i:l
-        if (norm(BB(:,j)) < realmin)
-            break;
+        if (max(abs(BB(:,j))) < realmin/eps)
+            continue;
         end
         [q,b] = qr(BB(:,j));
         qq(:,(j-1)*m+1:j*m) = q';
         BB(:,j:l) = q'*BB(:,j:l);
         U(j,j) = BB(1,j)/sqrt(-(AA(j,j)'+AA(j,j)));
-        if (norm(U(j,j)) < realmin)
-            break;
-        end
         f(j) = BB(1,j)/U(j,j);
         r = -f(j)'*BB(1,j+1:l)-U(j,j)'*AA(j,j+1:l);
         U(j,j+1:l) = (r/(AA(j+1:l,j+1:l)+AA(j,j)'*eye(l-j)));
@@ -41,12 +38,12 @@ while i<=n
         p_l = min(n,l+k);
         U(1:l,p_f:p_l) = U(1:l,1:l)*AA(1:l,p_f:p_l);
         for j=1:l
+            if (f(j) == 0)
+                continue;
+            end
             BB(:,p_f:p_l) = qq(:,(j-1)*m+1:j*m)*BB(:,p_f:p_l);
             rp = -f(j)'*BB(1,p_f:p_l)-U(j,p_f:p_l);
             U(j,p_f:p_l) = (rp/(AA(p_f:p_l,p_f:p_l)+AA(j,j)'*eye(p_l-p_f+1)));
-            if (norm(U(j,p_f:p_l)) < realmin)
-                break;
-            end
             BB(1,p_f:p_l) = BB(1,p_f:p_l)-f(j)*U(j,p_f:p_l);
         end
     end

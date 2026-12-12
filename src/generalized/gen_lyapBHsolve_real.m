@@ -38,16 +38,14 @@ while i<=n
     j = i;
     while j<=l
         if (j==l || (j<l && abs(EE(j+1,j))<10*eps*max(abs(EE(j,j)),abs(EE(j+1,j+1))) && abs(AA(j+1,j))<10*eps*max(abs(AA(j,j)),abs(AA(j+1,j+1)))))
-            if (norm(BB(:,j)) < realmin)
-                break;
+            if (max(abs(BB(:,j))) < realmin/eps)
+                j = j+1;
+                continue;
             end
             [q,b] = qr(BB(:,j));
             qq(:,(j-1)*m+1:j*m) = q';
             BB(:,j:l) = q'*BB(:,j:l);
             U(j,j) = abs(BB(1,j))/sqrt(-2*(AA(j,j)*EE(j,j)));
-            if (norm(U(j,j)) < realmin)
-                break;
-            end
             f(j) = BB(1,j)/U(j,j);
             r = -f(j)'*BB(1,j+1:l)-U(j,j)*(EE(j,j)*AA(j,j+1:l)+AA(j,j)*EE(j,j+1:l));
             U(j,j+1:l) = (r/(EE(j,j)*AA(j+1:l,j+1:l)+AA(j,j)*EE(j+1:l,j+1:l)));
@@ -56,8 +54,9 @@ while i<=n
             BB(1,j+1:l) = (EE(j,j)*v-AA(j,j)*w)/abs(f(j));
             j = j+1;
         else
-            if (norm(BB(:,j:j+1)) < sqrt(realmin)/eps)
-                break;
+            if (max(max(abs(BB(:,j:j+1)))) < sqrt(realmin)/eps)
+                j = j+2;
+                continue;
             end
             [q,b] = qr(BB(:,j:min(j+m-1,n)));
             qq(:,(j-1)*m+1:j*m) = q';
@@ -67,22 +66,13 @@ while i<=n
             M2 = AA_T(j:(j+1),j:(j+1))*EE(j+1,j)+EE_T(j:(j+1),j:(j+1))*AA(j+1,j);
             M3 = AA_T(j:(j+1),j:(j+1))*EE(j,j+1)+EE_T(j:(j+1),j:(j+1))*AA(j,j+1);
             M4 = AA_T(j:(j+1),j:(j+1))*EE(j+1,j+1)+EE_T(j:(j+1),j:(j+1))*AA(j+1,j+1);
-            if (norm(M2) < realmin || norm(M4) < realmin)
-                break;
-            end
             M = M2/M4;
             x1 = (M1-M*M3)\(-bb(:,1)+M*bb(:,2));
             x2 = M2\(-bb(:,1)-M1*x1);
             U(j,j) = sqrt(x1(1));
-            if (norm(U(j,j)) < realmin)
-                break;
-            end
             U(j,j+1) = x1(2)/U(j,j);
             U(j+1,j+1) = sqrt(x2(2)-U(j,j+1)^2);
             Z = U(j:j+1,j:j+1)*EE(j:j+1,j:j+1);
-            if (norm(Z) < realmin)
-                break;
-            end
             Z2(:,2*j-1:j*2) = BB(:,j:j+1)/Z;
             Z = U(j:j+1,j:j+1)*AA(j:j+1,j:j+1)/Z;
             Z1(:,2*j-1:j*2) = Z;
@@ -91,9 +81,6 @@ while i<=n
             N2 = EE_T(j+2:l,j+2:l)*Z(2,1);
             N3 = EE_T(j+2:l,j+2:l)*Z(1,2);
             N4 = AA_T(j+2:l,j+2:l)+EE_T(j+2:l,j+2:l)*Z(2,2);
-            if (norm(N2) < realmin || norm(N4) < realmin)
-                break;
-            end
             N = N2/N4;
             U(j,j+2:l) = (N1-N*N3)\(r(:,1)-N*r(:,2));
             U(j+1,j+2:l) = N2\(r(:,1)-N1*U(j,j+2:l)');
@@ -117,32 +104,31 @@ while i<=n
         j = 1;
         while j<=l
             if (j==l || (j<l && abs(EE(j+1,j))<10*eps*max(abs(EE(j,j)),abs(EE(j+1,j+1))) && abs(AA(j+1,j))<10*eps*max(abs(AA(j,j)),abs(AA(j+1,j+1)))))
+                if (f(j) == 0)
+                    j = j+1;
+                    continue;
+                end
                 BB(:,p_f:p_l) = qq(:,(j-1)*m+1:j*m)*BB(:,p_f:p_l);
                 r = -f(j)*BB(1,p_f:p_l)-(EE(j,j)*UA(j,:)+AA(j,j)*UE(j,:));
                 U(j,p_f:p_l) = (r/(EE(j,j)*AA(p_f:p_l,p_f:p_l)+AA(j,j)*EE(p_f:p_l,p_f:p_l)));
-                if (norm(U(j,p_f:p_l)) < realmin)
-                    break;
-                end
                 v = U(j,j+1:p_l)*AA(j+1:p_l,p_f:p_l)+AA(j,p_f:p_l)*U(j,j);
                 w = U(j,j+1:p_l)*EE(j+1:p_l,p_f:p_l)+EE(j,p_f:p_l)*U(j,j);
                 BB(1,p_f:p_l) = (EE(j,j)*v-AA(j,j)*w)/abs(f(j));
                 j = j+1;
             else
-                BB(:,p_f:p_l) = qq(:,(j-1)*m+1:j*m)*BB(:,p_f:p_l);
                 Z = Z1(:,2*j-1:j*2);
+                if (Z(2,1) == 0)
+                    j = j+2;
+                    continue;
+                end
+                BB(:,p_f:p_l) = qq(:,(j-1)*m+1:j*m)*BB(:,p_f:p_l);
                 r = -BB(:,p_f:p_l)'*Z2(:,2*j-1:j*2)-UA(j:j+1,:)'-UE(j:j+1,:)'*Z;
                 N1 = AA_T(p_f:p_l,p_f:p_l)+EE_T(p_f:p_l,p_f:p_l)*Z(1,1);
                 N2 = EE_T(p_f:p_l,p_f:p_l)*Z(2,1);
                 N3 = EE_T(p_f:p_l,p_f:p_l)*Z(1,2);
                 N4 = AA_T(p_f:p_l,p_f:p_l)+EE_T(p_f:p_l,p_f:p_l)*Z(2,2);
-                if (norm(N2) < realmin || norm(N4) < realmin)
-                    break;
-                end
                 N = N2/N4;
                 U(j,p_f:p_l) = (N1-N*N3)\(r(:,1)-N*r(:,2));
-                if (norm(U(j,p_f:p_l)) < realmin)
-                    break;
-                end
                 U(j+1,p_f:p_l) = N2\(r(:,1)-N1*U(j,p_f:p_l)');
                 BB(:,p_f:p_l) = BB(:,p_f:p_l)-Z2(:,2*j-1:j*2)*(U(j:j+1,j:j+1)*EE(j:j+1,p_f:p_l)+U(j:j+1,j+2:p_l)*EE(j+2:p_l,p_f:p_l));
                 j = j+2;

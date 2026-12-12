@@ -22,16 +22,13 @@ qq = zeros(m,n*m);
 while i<=n
     l = min(n,i+k-1);
     for j=i:l
-        if (norm(BB(:,j)) < realmin)
-            break;
+        if (max(abs(BB(:,j))) < realmin/eps)
+            continue;
         end
         [q,b] = qr(BB(:,j));
         qq(:,(j-1)*m+1:j*m) = q';
         BB(:,j:l) = q'*BB(:,j:l);
         U(j,j) = abs(BB(1,j))/sqrt(-(AA(j,j)*EE(j,j)'+AA(j,j)'*EE(j,j)));
-        if (norm(U(j,j)) < realmin)
-            break;
-        end
         f(j) = BB(1,j)/U(j,j);
         r = -f(j)'*BB(1,j+1:l)-U(j,j)*(EE(j,j)'*AA(j,j+1:l)+AA(j,j)'*EE(j,j+1:l));
         U(j,j+1:l) = (r/(EE(j,j)'*AA(j+1:l,j+1:l)+AA(j,j)'*EE(j+1:l,j+1:l)));
@@ -45,12 +42,12 @@ while i<=n
         UA = U(1:l,1:l)*AA(1:l,p_f:p_l);
         UE = U(1:l,1:l)*EE(1:l,p_f:p_l);
         for j=1:l
+            if (f(j) == 0)
+                continue;
+            end
             BB(:,p_f:p_l) = qq(:,(j-1)*m+1:j*m)*BB(:,p_f:p_l);
             r = -f(j)'*BB(1,p_f:p_l)-(EE(j,j)'*UA(j,:)+AA(j,j)'*UE(j,:));
             U(j,p_f:p_l) = (r/(EE(j,j)'*AA(p_f:p_l,p_f:p_l)+AA(j,j)'*EE(p_f:p_l,p_f:p_l)));
-            if (norm(U(j,p_f:p_l)) < realmin)
-                break;
-            end
             v = U(j,j+1:p_l)*AA(j+1:p_l,p_f:p_l)+AA(j,p_f:p_l)*U(j,j)';
             w = U(j,j+1:p_l)*EE(j+1:p_l,p_f:p_l)+EE(j,p_f:p_l)*U(j,j)';
             BB(1,p_f:p_l) = (EE(j,j)*v-AA(j,j)*w)/abs(f(j));
