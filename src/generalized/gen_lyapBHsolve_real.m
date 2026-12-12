@@ -9,7 +9,7 @@ function X = gen_lyapBHsolve_real(A,B,E,k)
 n = size(A,1);
 m = size(B,1);
 
-[AA,EE,Q,Z]=qz(full(A),full(E));
+[AA,EE,Q,Z]=qz(full(A),full(E),'real');
 
 BB = B*Z;
 

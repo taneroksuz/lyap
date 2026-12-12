@@ -8,7 +8,7 @@ function X = gen_lyap2solve_real(A,B,E)
 
 n = size(A,1);
 
-[AA,EE,Q,Z]=qz(A,E);
+[AA,EE,Q,Z]=qz(A,E,'real');
 
 BB = Z'*B*Z;
 
