@@ -73,13 +73,6 @@ group and MATLAB's `lyap` for comparison. The residuals (`r*`) and run times
 The scripts need the Control System Toolbox for `lyap`. Reduce `n` at the top of
 a script for a quicker run.
 
-## Known limitation
-
-The block Hammarling solvers can return `NaN` when `B` has few rows and `n` is
-large: entries of the factor underflow and `qr` then returns `NaN`. This affects
-`test/test.m` with its default settings (`m = 1`, `n = 2000`). Check the result
-with `any(isnan(X(:)))`; a Bartels-Stewart or 2-solve solver can be used instead.
-
 ## License
 
 See [LICENSE](LICENSE).
