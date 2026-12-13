@@ -1,6 +1,6 @@
 function X = gen_lyapBHsolve(A,B,E,k)
 
-%function X = gen_lyapBHsolve(A,B,E,k);
+% function X = gen_lyapBHsolve(A,B,E,k);
 %
 % Solve  A' X E + E' X A + B'B = 0
 %
@@ -9,7 +9,7 @@ function X = gen_lyapBHsolve(A,B,E,k)
 n = size(A,1);
 m = min(size(B));
 
-[AA,EE,Q,Z]=qz(full(A),full(E),'complex');
+[AA,EE,Q,Z]=qz(A,E,'complex');
 
 BB = B*Z;
 

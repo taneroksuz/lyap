@@ -9,7 +9,7 @@ function X = lyapBHsolve(A,B,k)
 n = size(A,1);
 m = size(B,1);
 
-[Q,AA]=schur(full(A),'complex');
+[Q,AA]=schur(A,'complex');
 
 BB = B*Q;
 

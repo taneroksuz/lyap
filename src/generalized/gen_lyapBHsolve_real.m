@@ -1,6 +1,6 @@
 function X = gen_lyapBHsolve_real(A,B,E,k)
 
-%function X = gen_lyapBHsolve_real(A,B,E,k);
+% function X = gen_lyapBHsolve_real(A,B,E,k);
 %
 % Solve  A' X E + E' X A + B'B = 0
 %
@@ -9,7 +9,7 @@ function X = gen_lyapBHsolve_real(A,B,E,k)
 n = size(A,1);
 m = size(B,1);
 
-[AA,EE,Q,Z]=qz(full(A),full(E),'real');
+[AA,EE,Q,Z]=qz(A,E,'real');
 
 BB = B*Z;
 

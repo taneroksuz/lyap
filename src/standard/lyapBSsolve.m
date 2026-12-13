@@ -1,6 +1,6 @@
 function X = lyapBSsolve(A,B)
 
-%function X = lyapBSsolve(A,B);
+% function X = lyapBSsolve(A,B);
 %
 % Solve  A X + X A' + B = 0
 %
